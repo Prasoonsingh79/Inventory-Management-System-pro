@@ -1,0 +1,40 @@
+@model InventoryManagementWeb.Models.Product
+
+@{
+    ViewData["Title"] = "Product Details";
+}
+
+<div class="container">
+    <h2>Product Details</h2>
+    <hr />
+    
+    <div class="card">
+        <div class="card-body">
+            <dl class="row">
+                <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Name)</dt>
+                <dd class="col-sm-9">@Html.DisplayFor(model => model.Name)</dd>
+                
+                <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Price)</dt>
+                <dd class="col-sm-9">@Model.Price.ToString("C")</dd>
+                
+                <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Quantity)</dt>
+                <dd class="col-sm-9">@Html.DisplayFor(model => model.Quantity)</dd>
+                
+                <dt class="col-sm-3">Stock Sold</dt>
+                <dd class="col-sm-9">@(Model.StockSold)</dd>
+                
+                <dt class="col-sm-3">In Stock Value</dt>
+                <dd class="col-sm-9">@((Model.Price * Model.Quantity).ToString("C"))</dd>
+            </dl>
+            
+            <div class="mt-4">
+                <a asp-action="Edit" asp-route-id="@Model.ProductId" class="btn btn-primary">
+                    <i class="fas fa-edit"></i> Edit
+                </a>
+                <a asp-action="Index" class="btn btn-secondary ms-2">
+                    <i class="fas fa-arrow-left"></i> Back to List
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

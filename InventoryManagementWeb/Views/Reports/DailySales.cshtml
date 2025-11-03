@@ -1,0 +1,119 @@
+@model InventoryManagementWeb.Models.ViewModels.SalesReportViewModel
+
+@{
+    ViewData["Title"] = "Daily Sales Report";
+    var today = DateTime.Today;
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>📊 Daily Sales Report</h2>
+        <div>
+            <a href="@Url.Action("ExportDailySalesPdf", new { date = Model.TargetDate })" 
+               class="btn btn-primary">
+                📄 Export to PDF
+            </a>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-light">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h5 class="mb-0">Filter by Date</h5>
+                </div>
+                <div class="col-md-6">
+                    <form method="get" class="d-flex">
+                        <select name="date" class="form-select me-2" onchange="this.form.submit()">
+                            @foreach (var date in Model.AvailableDates)
+                            {
+                                <option value="@date.Value" selected="@(date.Selected ? "selected" : null)">
+                                    @date.Text
+                                </option>
+                            }
+                        </select>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card-body">
+            @if (Model.TodaysSales != null)
+            {
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        <div class="card text-white bg-primary mb-3">
+                            <div class="card-body">
+                                <h6 class="card-title">Total Sales</h6>
+                                <h3 class="mb-0">@Model.TodaysSales.TotalSales.ToString("C")</h3>
+                                <small>@Model.TodaysSales.InvoiceCount invoices</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-8">
+                        <h5>Sales for @Model.TargetDate.ToString("dd MMM yyyy")</h5>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Product</th>
+                                        <th class="text-end">Qty</th>
+                                        <th class="text-end">Unit Price</th>
+                                        <th class="text-end">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var product in Model.TodaysSales.Products)
+                                    {
+                                        <tr>
+                                            <td>@product.ProductName</td>
+                                            <td class="text-end">@product.TotalQuantity</td>
+                                            <td class="text-end">@product.UnitPrice.ToString("C")</td>
+                                            <td class="text-end fw-bold">@product.TotalAmount.ToString("C")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info">No sales data available for the selected date.</div>
+            }
+
+            <h5 class="mt-4 mb-3">Recent Sales History</h5>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Date</th>
+                            <th class="text-end">Invoices</th>
+                            <th class="text-end">Total Sales</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var day in Model.SalesByDate)
+                        {
+                            <tr>
+                                <td>@day.Date.ToString("ddd, dd MMM yyyy")</td>
+                                <td class="text-end">@day.InvoiceCount</td>
+                                <td class="text-end fw-bold">@day.TotalSales.ToString("C")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Auto-submit form when date changes
+        document.querySelector('select[name="date"]').addEventListener('change', function() {
+            this.form.submit();
+        });
+    </script>
+}

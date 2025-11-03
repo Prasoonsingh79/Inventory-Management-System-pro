@@ -1,0 +1,28 @@
+@model InventoryManagementWeb.Models.Invoice
+
+<h1>Invoice Details</h1>
+
+<p>Customer: @Model.Customer.Name</p>
+<p>Date: @Model.Date.ToShortDateString()</p>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Product</th>
+            <th>Quantity</th>
+            <th>Unit Price</th>
+            <th>Total Price</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach(var item in Model.InvoiceItems)
+        {
+            <tr>
+                <td>@item.Product.Name</td>
+                <td>@item.Quantity</td>
+                <td>@item.Product.Price</td>
+                <td>@item.TotalPrice</td>
+            </tr>
+        }
+    </tbody>
+</table>

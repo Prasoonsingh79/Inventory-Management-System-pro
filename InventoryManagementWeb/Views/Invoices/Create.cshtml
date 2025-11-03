@@ -1,0 +1,51 @@
+@model InventoryManagementWeb.Models.Invoice
+@{
+    ViewData["Title"] = "Create Invoice";
+}
+
+<h1>Create Invoice</h1>
+
+<form asp-action="Create" method="post">
+    <div class="mb-3">
+        <label class="form-label">Customer</label>
+        <select name="customerId" class="form-select">
+            <option value="">-- Select Customer --</option>
+            @foreach(var c in ViewBag.Customers)
+            {
+                <option value="@c.CustomerId">@c.Name</option>
+            }
+        </select>
+    </div>
+
+    <h4>Products</h4>
+    <div id="products">
+        <div class="row mb-2 product-row">
+            <div class="col">
+                <select name="productIds" class="form-select">
+                    <option value="">-- Select Product --</option>
+                    @foreach(var p in ViewBag.Products)
+                    {
+                        <option value="@p.ProductId">@p.Name (@p.Price)</option>
+                    }
+                </select>
+            </div>
+            <div class="col">
+                <input type="number" name="quantities" class="form-control" placeholder="Quantity" min="1" />
+            </div>
+        </div>
+    </div>
+
+    <button type="button" class="btn btn-secondary mb-3" onclick="addProductRow()">Add Another Product</button>
+    <br/>
+    <button type="submit" class="btn btn-primary">Create Invoice</button>
+</form>
+
+@section Scripts {
+<script>
+function addProductRow() {
+    var row = document.querySelector(".product-row").cloneNode(true);
+    row.querySelector("input").value = '';
+    document.getElementById("products").appendChild(row);
+}
+</script>
+}

@@ -1,0 +1,51 @@
+@model InventoryManagementWeb.Models.Customer
+
+@{
+    ViewData["Title"] = "Delete Customer";
+}
+
+<div class="container mt-4">
+    <h2 class="text-danger">Delete Customer</h2>
+    <div class="alert alert-warning">
+        <h4>Are you sure you want to delete this customer?</h4>
+        <p class="mb-0">This action cannot be undone.</p>
+    </div>
+    
+    <div class="card mb-4">
+        <div class="card-body">
+            <h4 class="card-title">Customer Details</h4>
+            <hr />
+            <dl class="row">
+                <dt class="col-sm-3">Name:</dt>
+                <dd class="col-sm-9">@Html.DisplayFor(model => model.Name)</dd>
+                
+                <dt class="col-sm-3">Email:</dt>
+                <dd class="col-sm-9">@Html.DisplayFor(model => model.Email)</dd>
+                
+                <dt class="col-sm-3">Phone:</dt>
+                <dd class="col-sm-9">@Html.DisplayFor(model => model.Phone)</dd>
+            </dl>
+        </div>
+    </div>
+    
+    <form asp-action="Delete" method="post">
+        <input type="hidden" asp-for="CustomerId" />
+        <div class="form-group">
+            <button type="submit" class="btn btn-danger">
+                <i class="fas fa-trash-alt"></i> Delete
+            </button>
+            <a asp-action="Index" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to List
+            </a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        // Prevent form resubmission on page refresh
+        if (window.history.replaceState) {
+            window.history.replaceState(null, null, window.location.href);
+        }
+    </script>
+}

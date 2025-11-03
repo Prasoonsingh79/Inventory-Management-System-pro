@@ -1,0 +1,74 @@
+@model InventoryManagementWeb.Models.Invoice
+@{
+    ViewData["Title"] = "Invoice " + Model.InvoiceId;
+    Layout = null; // We don't want the layout for PDF export
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewData["Title"]</title>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; }
+        .invoice-header { margin-bottom: 20px; }
+        .invoice-details { margin-bottom: 30px; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        .text-right { text-align: right; }
+        .total-row { font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="invoice-header">
+        <h1>Invoice #@Model.InvoiceId</h1>
+        <p>Date: @Model.Date.ToString("MM/dd/yyyy")</p>
+    </div>
+
+    <div class="invoice-details">
+        <h3>Bill To:</h3>
+        <p>
+            @Model.Customer?.Name<br>
+            @Model.Customer?.Email<br>
+            @Model.Customer?.Phone<br>
+            @Model.Customer?.Address
+        </p>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th class="text-right">Quantity</th>
+                <th class="text-right">Unit Price</th>
+                <th class="text-right">Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.InvoiceItems)
+            {
+                <tr>
+                    <td>@item.Product?.Name</td>
+                    <td class="text-right">@item.Quantity</td>
+                    <td class="text-right">@item.Product?.Price.ToString("C")</td>
+                    <td class="text-right">@item.TotalPrice.ToString("C")</td>
+                </tr>
+            }
+            <tr class="total-row">
+                <td colspan="3" class="text-right"><strong>Total:</strong></td>
+                <td class="text-right">@Model.InvoiceItems.Sum(i => i.TotalPrice).ToString("C")</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="terms">
+        <h3>Terms & Conditions</h3>
+        <p>Payment is due within 30 days. Please make checks payable to Your Company Name.</p>
+    </div>
+
+    <div class="footer">
+        <p>Thank you for your business!</p>
+    </div>
+</body>
+</html>

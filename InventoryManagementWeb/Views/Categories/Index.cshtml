@@ -1,0 +1,263 @@
+@model IEnumerable<InventoryManagementWeb.Models.Category>
+
+@{
+    ViewData["Title"] = "Categories";
+    var categories = Model.ToList();
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-0">
+                <i class="bi bi-tags text-primary me-2"></i>Categories
+                <span class="badge bg-primary rounded-pill ms-2">@categories.Count</span>
+            </h2>
+            <p class="text-muted mb-0">Organize your products into categories for better management</p>
+        </div>
+        <a asp-action="Create" class="btn btn-primary btn-hover-glow" 
+           style="background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%); border: none; box-shadow: 0 4px 15px rgba(37, 117, 252, 0.3);">
+            <i class="bi bi-plus-lg me-2"></i> Add New Category
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (categories.Any())
+    {
+        <div class="row g-4">
+            @foreach (var item in categories)
+            {
+                <div class="col-12 col-md-6 col-lg-4">
+                    <div class="card h-100 border-0 shadow-sm category-card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div class="d-flex align-items-center">
+                                    <div class="category-icon me-3">
+                                        <i class="bi bi-tag"></i>
+                                    </div>
+                                    <div>
+                                        <h5 class="mb-0">@item.Name</h5>
+                                        <small class="text-muted">ID: @item.CategoryId</small>
+                                    </div>
+                                </div>
+                                <span class="badge @(item.Products?.Count > 0 ? "bg-primary" : "bg-secondary") rounded-pill">
+                                    @(item.Products?.Count ?? 0) @(item.Products?.Count == 1 ? "Product" : "Products")
+                                </span>
+                            </div>
+                            
+                            <p class="text-muted mb-4">
+                                @if (!string.IsNullOrEmpty(item.Description))
+                                {
+                                    @(item.Description.Length > 100 ? item.Description.Substring(0, 100) + "..." : item.Description)
+                                }
+                                else
+                                {
+                                    <span class="fst-italic">No description provided</span>
+                                }
+                            </p>
+                            
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="btn-group">
+                                    <a asp-action="Edit" asp-route-id="@item.CategoryId" class="btn btn-sm btn-outline-primary" data-bs-toggle="tooltip" title="Edit">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a asp-action="Details" asp-route-id="@item.CategoryId" class="btn btn-sm btn-outline-secondary" data-bs-toggle="tooltip" title="View Details">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <form method="post" asp-action="Delete" asp-route-id="@item.CategoryId" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" 
+                                                onclick="return confirm('Are you sure you want to delete @item.Name?\n\nWarning: This will delete @(item.Products?.Count ?? 0) products in this category and all associated data.')"
+                                                data-bs-toggle="tooltip" title="Delete">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                                <small class="text-muted">
+                                    <i class="bi bi-clock-history me-1"></i> 
+                                    @(item.Products?.Count > 0 ? "Last updated: " + DateTime.Now.ToString("MMM d, yyyy") : "No products yet")
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="text-center py-5">
+            <div class="empty-state">
+                <div class="empty-state-icon">
+                    <i class="bi bi-tags display-4 text-muted"></i>
+                </div>
+                <h4 class="mt-4">No categories found</h4>
+                <p class="text-muted mb-4">Organize your products by creating categories</p>
+                <a asp-action="Create" class="btn btn-primary">
+                    <i class="bi bi-plus-lg me-2"></i> Create First Category
+                </a>
+            </div>
+        </div>
+    }
+</div>
+
+<style>
+    .category-card {
+        transition: all 0.3s ease;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+    
+    .category-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1) !important;
+    }
+    
+    .category-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #4a6cf7;
+        font-size: 1.5rem;
+    }
+    
+    .empty-state {
+        max-width: 400px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+    
+    .empty-state-icon {
+        font-size: 4rem;
+        margin-bottom: 1.5rem;
+        color: #e9ecef;
+    }
+    
+    .btn-hover-glow {
+        position: relative;
+        overflow: hidden;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-hover-glow:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(37, 117, 252, 0.4);
+    }
+    
+    .badge {
+        font-weight: 500;
+        padding: 0.4em 0.8em;
+    }
+</style>
+
+@section Scripts {
+    <script>
+        // Initialize tooltips
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+        
+        // Auto-dismiss alerts after 5 seconds
+        window.setTimeout(function() {
+            $(".alert").fadeTo(500, 0).slideUp(500, function(){
+                $(this).remove(); 
+            });
+        }, 5000);
+        
+        // Handle category deletion with AJAX
+        $('.delete-category-form').on('submit', function(e) {
+            e.preventDefault();
+            
+            var form = $(this);
+            var categoryId = form.data('id');
+            var formData = new FormData(form[0]);
+            var submitBtn = form.find('button[type="submit"]');
+            var originalBtnContent = submitBtn.html();
+            
+            // Show loading state
+            submitBtn.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Deleting...').prop('disabled', true);
+            
+            // Get the modal instance
+            var modal = bootstrap.Modal.getInstance(document.getElementById('deleteModal-' + categoryId));
+            
+            $.ajax({
+                url: form.attr('action'),
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                success: function(response) {
+                    if (response.success) {
+                        // Reload the page to show updated list
+                        window.location.reload();
+                    } else {
+                        // Show error message
+                        alert(response.message || 'An error occurred while deleting the category.');
+                var submitBtn = form.find('button[type="submit"]');
+                var originalBtnContent = submitBtn.html();
+                
+                // Show loading state
+                submitBtn.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Deleting...').prop('disabled', true);
+                
+                // Get the modal instance
+                var modal = bootstrap.Modal.getInstance(document.getElementById('deleteModal-' + categoryId));
+                
+                $.ajax({
+                    url: form.attr('action'),
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            // Reload the page to show updated list
+                            window.location.reload();
+                        } else {
+                            // Show error message
+                            alert(response.message || 'An error occurred while deleting the category.');
+                            submitBtn.html(originalBtnContent).prop('disabled', false);
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        var errorMessage = 'An error occurred while deleting the category.';
+                        try {
+                            var response = JSON.parse(xhr.responseText);
+                            if (response && response.message) {
+                                errorMessage = response.message;
+                            }
+                        } catch (e) {
+                            // If we can't parse the response, use the default error message
+                        }
+                        alert(errorMessage);
+                        submitBtn.html(originalBtnContent).prop('disabled', false);
+                    }
+                });
+            });
+        });
+    </script>
+}
